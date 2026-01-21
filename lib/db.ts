@@ -1,9 +1,20 @@
 import postgres from 'postgres'
 
-const sql = postgres(process.env.DATABASE_URL!, {
+// Логування для діагностики підключення
+const dbUrl = process.env.DATABASE_URL
+if (!dbUrl) {
+  console.error('[v0] DATABASE_URL is not set!')
+  throw new Error('DATABASE_URL environment variable is required')
+}
+
+// Приховати пароль у логах
+const maskedUrl = dbUrl.replace(/:([^:@]+)@/, ':****@')
+console.log('[v0] Connecting to database:', maskedUrl)
+
+const sql = postgres(dbUrl, {
   max: 20,
   idle_timeout: 20,
-  connect_timeout: 10,
+  connect_timeout: 30, // Збільшено до 30 секунд
 })
 
 let isInitialized = false
